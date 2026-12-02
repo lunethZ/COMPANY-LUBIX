@@ -10,7 +10,7 @@
 | Nombre del sistema | LUBIX — Plataforma de Gestión Empresarial |
 | Repositorio | `lunethZ/COMPANY-LUBIX` |
 | Versión del sistema | 1.0.0 |
-| Versión del documento | 1.0.0 |
+| Versión del documento | 1.2.0 |
 | Estado | Vigente |
 | Fecha de elaboración | 2026-11-26 |
 | Autor(es) | Equipo LUBIX |
@@ -92,16 +92,38 @@ El pipeline vive en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) y 
 
 Las actualizaciones que impliquen mantenimiento programado se anuncian con al menos **48 horas** de anticipación y se ejecutan en ventana de baja actividad (ver §3.6).
 
-### 2.6 Dependencias y vulnerabilidades
+### 2.6 Dependencias, vulnerabilidades y actualización automática
 
-La revisión de dependencias es manual y planificada: cada semana se ejecuta `pip-audit` sobre `backend/requirements.txt` y `npm audit` sobre los lockfiles de web y móvil, y cada hallazgo se atiende como un PR normal (§2.2) con su prueba de regresión. Todo PR de actualización ejecuta el mismo CI que cualquier cambio: `ruff`, pruebas de repositorio, suite con cobertura ≥ 80 % y Quality Gate de SonarCloud.
+La revisión de dependencias es automática: **Dependabot** abre pull requests con las versiones nuevas durante la semana y GitHub entrega aparte las actualizaciones de seguridad. La configuración vive en [`.github/dependabot.yml`](../.github/dependabot.yml) y se lee desde la rama por defecto (`main`): el archivo solo surte efecto cuando está fusionado allí. Los PRs apuntan a `Develop` (`target-branch`) para seguir el ciclo de §2.2; un release normal los lleva a `main`.
+
+#### Ecosistemas y cadencia
+
+| Ecosistema | Directorio | Cadencia | Agrupación | Observaciones |
+|---|---|---|---|---|
+| `pip` (backend) | `/backend` | Semanal, lunes 06:00 (America/Bogota) | Menores y parches en un solo PR | `requirements.txt` es la fuente de verdad; máximo 5 PRs abiertos |
+| `npm` (web) | `/frontend` | Semanal, lunes 06:00 | Menores y parches en un solo PR | Incluye Vite, React y sus plugins |
+| `npm` (móvil) | `/mobile` | Semanal, lunes 06:00 | Menores y parches en un solo PR | Saltos mayores de `expo` ignorados: el SDK se sube con `npx expo install` y prueba en dispositivo |
+| `docker` | `/backend`, `/frontend`, `/mobile` | Semanal, lunes 06:00 | Menores y parches por imagen | Saltos mayores de `node` ignorados: se decide a mano sobre una versión LTS (la migración a Node 24 LTS es la salida del riesgo aceptado en `.trivyignore`) |
+| `github-actions` | `/` | Mensual | Menores y parches en un solo PR | Los cambios de acciones se revisan junto al CI |
+
+Requisitos de configuración (una vez por repositorio):
+
+- Settings → Code security → **Dependabot alerts** y **Dependabot security updates** activos. Las actualizaciones de seguridad no esperan al horario semanal.
+- Los PRs de Dependabot no reciben los secretos del repositorio. Por eso `sonarcloud.yml` omite el escaneo cuando el actor es `dependabot[bot]`; el Quality Gate se exige igual en el PR de release `Develop → main` y en el push a `main`.
+
+Reglas de convivencia:
+
+- Un PR de Dependabot no se fusiona con CI en rojo; el lote de parches y menores se revisa y fusiona dentro de los 7 días.
+- Si dos PRs dependen entre sí (por ejemplo, una librería y su plugin), se fusiona primero el que no depende del otro y se pide `@dependabot rebase` en el segundo; el CI decide.
+- Un PR sin atender durante semanas es deuda: los saltos mayores acumulados se reagrupan en una rama `deps/<paquete>-major`.
+- Las alertas de seguridad se revisan junto con la auditoría de abajo; una alerta crítica se notifica el mismo día al responsable de backend/calidad.
 
 #### Política de fusión de PRs de dependencias
 
 | Escenario | Plazo máximo | Procedimiento |
 |---|---|---|
-| Parche o menor sin cambios de contrato | 7 días | Revisar las notas del paquete; si CI y Quality Gate están verdes, fusionar a `Develop` y luego `Develop → main` con smoke test |
-| Actualización mayor (cambio incompatible) | 30 días | Rama `deps/<paquete>-major`, suite completa y E2E en local, revisión de impacto y registro en el CHANGELOG |
+| PR de Dependabot (parche o menor agrupado) | 7 días | Revisar las notas del paquete; con CI verde (ruff, pruebas de repositorio, suite ≥ 80 %) se fusiona a `Develop`; el Quality Gate corre en el PR de release |
+| Actualización mayor o de imagen base | 30 días | Rama `deps/<paquete>-major`, suite completa y E2E en local, revisión de impacto y registro en el CHANGELOG |
 | Vulnerabilidad **crítica** (CVSS ≥ 9.0) | 72 horas | PR prioritario desde `fix/security-*`, parche mínimo, pruebas de regresión y despliegue; si no hay parche, aplicar mitigación y registrar el riesgo |
 | Vulnerabilidad **alta** (7.0–8.9) | 7 días | Igual que la anterior, revisando si la ruta afectada se usa en producción |
 | Vulnerabilidad **media** (4.0–6.9) | 30 días | Incluir en el lote semanal de dependencias |
@@ -109,21 +131,29 @@ La revisión de dependencias es manual y planificada: cada semana se ejecuta `pi
 
 Reglas comunes:
 
-- Nunca se fusiona un PR de dependencias con CI o Quality Gate en rojo, ni se usan `--force` o `--no-verify`.
+- Nunca se fusiona un PR de dependencias con CI en rojo, ni se usan `--force` o `--no-verify`.
 - Si un PR no se puede fusionar dentro del plazo, se abre un issue con la justificación y la mitigación aplicada.
-- Las alertas de seguridad del repositorio se revisan junto con la auditoría semanal; una alerta crítica se notifica el mismo día al responsable de backend/calidad.
+- Un PR de Dependabot cerrado sin fusionar se justifica en el issue correspondiente (por ejemplo, un salto mayor que se planifica aparte).
 
-#### Auditoría de vulnerabilidades (2026-11-26)
+#### Auditoría de vulnerabilidades (2026-12-01)
 
-Herramientas: `pip-audit 2.10.1` sobre `backend/requirements.txt` y `npm audit` sobre `frontend/package-lock.json` y `mobile/package-lock.json`.
+Herramientas: `pip-audit 2.10.1` sobre `backend/requirements.txt`, `npm audit` sobre `frontend/package-lock.json` y `mobile/package-lock.json`, y Trivy (`security.yml`, imágenes backend y frontend, CRITICAL y HIGH).
 
-| Ecosistema | Críticas | Altas | Medias | Bajas | Detalle y mitigación |
-|---|---|---|---|---|---|
-| Backend (pip) | 0 | 1 | 1 | 0 | `python-jose 3.5.0` (PYSEC-2026-4298 / CVE-2024-33663, confusión de algoritmos, sin parche publicado) y `ecdsa 0.19.2` (PYSEC-2026-1325, ataque de tiempo sobre P-256). Mitigación: los tokens se firman y verifican solo con `HS256` y `algorithms=[ALGORITHM]` explícito en `JWTService.verify_token`, así que no se aceptan claves asimétricas ni se usa la ruta ECDSA |
-| Web (npm) | 0 | 4 | 10 | 0 | `axios` (→ 1.21.1), `react-router-dom` (→ 7.18.7), `vite` (→ 8.4.0) y `postcss` (→ 8.5.33); el resto se resuelve con `npm audit fix` |
-| Móvil (npm) | 1 | 15 | 13 | 0 | `shell-quote 1.10.0` (inyección de comandos en `quote()`, herramienta transitiva del CLI de Expo, no del código que corre en el dispositivo) y 15 altas transitivas de Expo/Metro; hay corrección con `npm audit fix` salvo `expo`, que exige un salto mayor y se planifica aparte |
+| Herramienta | Hallazgo | Severidad | ¿En la imagen desplegada? | Decisión |
+|---|---|---|:---:|---|
+| `pip-audit` | `python-jose 3.5.0` · PYSEC-2026-4298 / CVE-2024-33663 (confusión de algoritmos) | Alta | Sí: dependencia de ejecución del backend | Sin parche publicado. Riesgo aceptado y mitigado: los tokens se firman y verifican solo con `HS256` y `algorithms=[ALGORITHM]` explícito en `JWTService.verify_token`; se reevalúa en cada release |
+| `pip-audit` | `ecdsa 0.19.2` · PYSEC-2026-1325 (ataque de tiempo sobre P-256) | Media | Sí: transitiva de `python-jose` | Sin parche. LUBIX no usa la ruta ECDSA (solo HS256); no se puede retirar sin quitar `python-jose` |
+| `npm audit` (web) | `cross-spawn 7.0.6` vía `eslint 10.4.0` | Crítica | No: herramienta de lint; Render publica `dist`, no `node_modules` | `npm audit fix` corrige sin cambio de rango; PR `fix/security-*` dentro de 72 h |
+| `npm audit` (web) | `axios 1.16.1` | Alta | Sí: código que corre en el navegador | Actualizar a 1.21.1 dentro de 7 días (lo propone también la actualización de seguridad de Dependabot) |
+| `npm audit` (web) | `vite 8.0.14`, `postcss 8.5.15` | Alta | No: herramientas de build | Actualizar a 8.4.1 y 8.5.34 en el lote semanal |
+| `npm audit` (web) | `react-router` / `react-router-dom 7.15.1` | Alta / Media | Sí: router del bundle | Actualizar a 7.18.7 dentro de 7 días, con pruebas E2E |
+| `npm audit` (web) | 10 moderadas transitivas (`typescript-eslint`, `minimatch`, `eslint`, ...) | Media | No: tooling de desarrollo | Se resuelven en el mismo lote semanal (`typescript-eslint` 8.74.0) |
+| `npm audit` (móvil) | `shell-quote 1.10.0` vía CLI de Expo/Metro | Crítica | No: herramienta de compilación; no viaja en el APK | `npm audit fix` disponible; PR dentro de 72 h |
+| `npm audit` (móvil) | `cross-spawn` (transitiva) | Crítica | No: tooling de build | `npm audit fix` en el mismo PR |
+| `npm audit` (móvil) | 17 altas y 10 medias transitivas de Expo/Metro (`axios`, `postcss`, `tar`, `undici`, ...) | Alta / Media | No: tooling o dependencias de desarrollo; el APK se genera con el SDK validado | `npm audit fix` para las corregibles; los saltos que dependen del SDK de Expo se planifican con `npx expo install` |
+| Trivy (CI) | Imágenes backend/frontend: CRITICAL y HIGH en SARIF; el gate bloquea CRITICAL con parche | — | Sí: se escanean las imágenes construidas y publicadas | La ejecución de `main` (`1fa47a2`) está en verde; la excepción vigente `CVE-2026-59873` (tar en `node:20-alpine`) está registrada en `.trivyignore` y sale al migrar a Node 24 LTS |
 
-Conclusión: no hay vulnerabilidades críticas explotables en el código desplegado (backend y web); la única crítica del móvil está en herramientas de compilación y tiene parche disponible. El riesgo residual de `python-jose`/`ecdsa` queda aceptado y documentado; la próxima auditoría se repite en cada release o ante un incidente de seguridad.
+Conclusión: no hay vulnerabilidades críticas explotables en lo que corre en producción. Las dos críticas de npm viven en herramientas de compilación, no viajan en el artefacto publicado y tienen corrección disponible; el backend solo presenta el riesgo residual aceptado de `python-jose`/`ecdsa`, mitigado por el uso exclusivo de HS256. La próxima auditoría se repite en cada release o ante un incidente de seguridad, y Dependabot mantiene el resto al día con PRs semanales.
 
 ---
 
@@ -373,6 +403,7 @@ Este plan se considera completo cuando las cuatro secciones están incluidas y e
 
 | Versión | Fecha | Cambio | Autor |
 |---|---|---|---|
+| 1.2.0 | 2026-12-01 | Se automatiza la revisión de dependencias con Dependabot (backend, web, móvil, acciones e imágenes) y se actualiza la auditoría CVE con decisión por hallazgo | Equipo LUBIX |
 | 1.1.1 | 2026-11-26 | Se retira la automatización de dependencias; queda la auditoría semanal manual con su política de fusión | Equipo LUBIX |
 | 1.1.0 | 2026-11-26 | Se agrega §2.6 Dependencias y vulnerabilidades: política de fusión de PRs y auditoría CVE | Equipo LUBIX |
 | 1.0.0 | 2026-11-26 | Creación del plan con las secciones de actualizaciones, soporte, monitoreo y capacitación | Equipo LUBIX |

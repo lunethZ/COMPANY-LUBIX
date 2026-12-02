@@ -1,0 +1,124 @@
+# Dependabot: abre pull requests con las versiones nuevas de dependencias e imágenes.
+# Se lee desde la rama por defecto (main); los PRs apuntan a Develop para seguir el
+# ciclo de actualización del plan (§2.2). Cada PR pasa por ci.yml antes de fusionarse.
+# Las actualizaciones de seguridad llegan aparte, apenas se publica la alerta, si están
+# activas en Settings > Code security.
+version: 2
+updates:
+  # Backend (FastAPI) — requirements.txt y pyproject.toml
+  - package-ecosystem: pip
+    directory: /backend
+    target-branch: Develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Bogota
+    open-pull-requests-limit: 5
+    groups:
+      python-menores:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "deps(backend)"
+
+  # Web (React + Vite) — package.json y package-lock.json
+  - package-ecosystem: npm
+    directory: /frontend
+    target-branch: Develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Bogota
+    open-pull-requests-limit: 5
+    groups:
+      web-menores:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "deps(web)"
+
+  # Móvil (Expo) — package.json y package-lock.json
+  - package-ecosystem: npm
+    directory: /mobile
+    target-branch: Develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Bogota
+    open-pull-requests-limit: 5
+    groups:
+      movil-menores:
+        update-types: [minor, patch]
+    ignore:
+      # Un salto de SDK de Expo se hace con `npx expo install` y prueba en dispositivo.
+      - dependency-name: "expo"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "deps(mobile)"
+
+  # Imágenes base de los Dockerfiles
+  - package-ecosystem: docker
+    directory: /backend
+    target-branch: Develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Bogota
+    open-pull-requests-limit: 3
+    groups:
+      docker-backend:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "deps(docker)"
+
+  - package-ecosystem: docker
+    directory: /frontend
+    target-branch: Develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Bogota
+    open-pull-requests-limit: 3
+    groups:
+      docker-frontend:
+        update-types: [minor, patch]
+    ignore:
+      # Node solo se sube de versión mayor a una LTS, a mano (node:26 aún no lo es).
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "deps(docker)"
+
+  - package-ecosystem: docker
+    directory: /mobile
+    target-branch: Develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Bogota
+    open-pull-requests-limit: 3
+    groups:
+      docker-mobile:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "deps(docker)"
+
+  # Acciones de los workflows (actions/checkout, setup-node, ...)
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: Develop
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      acciones-menores:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "deps(ci)"

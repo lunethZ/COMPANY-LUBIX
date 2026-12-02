@@ -9,6 +9,9 @@ on:
 jobs:
   sonarcloud:
     name: SonarCloud Scan
+    # Dependabot no recibe los secretos del repositorio; el escaneo se ejecuta al
+    # fusionar en Develop (push) y en el PR de release a main.
+    if: ${{ github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     services:
       postgres:
