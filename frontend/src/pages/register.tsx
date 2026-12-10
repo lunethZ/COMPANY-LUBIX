@@ -45,6 +45,8 @@ export const Register = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+    const [acceptPolicy, setAcceptPolicy] = useState(false);
+    const [policyError, setPolicyError] = useState("");
 
     const password = form.password;
 
@@ -122,6 +124,13 @@ export const Register = () => {
             return;
         }
 
+        if (!acceptPolicy) {
+            setPolicyError("Debes aceptar la política de privacidad y el tratamiento de datos");
+            showPopup("Debes aceptar la política de privacidad y el tratamiento de datos", "error");
+            return;
+        }
+
+        setPolicyError("");
         setLoading(true);
 
         try {
@@ -168,6 +177,7 @@ export const Register = () => {
                 address: "",
                 sector: "",
             });
+            setAcceptPolicy(false);
 
             if (mode === "empresa") {
                 setTimeout(() => {
@@ -469,6 +479,43 @@ export const Register = () => {
                                 </div>
                             </>
                         )}
+
+                        <div
+                            className={`rounded-xl border p-4 transition-colors ${
+                                policyError ? "border-red-500" : ""
+                            }`}
+                            style={{
+                                backgroundColor: "var(--color-bg-secondary)",
+                                borderColor: policyError ? undefined : "var(--color-border)",
+                            }}
+                        >
+                            <label className="flex items-start gap-3 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={acceptPolicy}
+                                    onChange={(e) => {
+                                        setAcceptPolicy(e.target.checked);
+                                        if (e.target.checked) setPolicyError("");
+                                    }}
+                                    className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-gray-300 text-green-500 focus:ring-green-500"
+                                />
+                                <span className="text-xs sm:text-sm leading-relaxed text-muted">
+                                    He leído y acepto la{" "}
+                                    <a
+                                        href="/politica-privacidad"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-accent font-semibold hover:underline"
+                                    >
+                                        política de privacidad y tratamiento de datos
+                                    </a>{" "}
+                                    de Lubix. *
+                                </span>
+                            </label>
+                            {policyError && (
+                                <p className="text-xs text-red-400 mt-2">{policyError}</p>
+                            )}
+                        </div>
 
                         <button
                             type="submit"

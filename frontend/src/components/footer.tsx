@@ -9,14 +9,20 @@ const Footer = () => {
             <h3 className="text-green-500 text-lg font-bold">Lubix</h3>
             <span className="text-xs">Tu marketplace de confianza para compras online.</span>
           </div>
-          <div className="flex items-center gap-5 text-sm">
+          <div className="flex flex-wrap items-center justify-center gap-5 text-sm">
             <Link to="/home-usuario" className="hover:text-green-500">Inicio</Link>
             <Link to="/buscar" className="hover:text-green-500">Comprar</Link>
             <Link to="/pqrs" className="hover:text-green-500">PQRS</Link>
+            <Link to="/politica-privacidad" className="hover:text-green-500">Política de Privacidad</Link>
           </div>
         </div>
         <div className="border-t border-gray-200 dark:border-gray-800 mt-4 pt-4 text-center text-xs">
-          <p>© 2026 Lubix. Todos los derechos reservados.</p>
+          <p>
+            © 2026 Lubix. Todos los derechos reservados.{" "}
+            <Link to="/politica-privacidad" className="text-green-500 hover:underline">
+              Política de Privacidad y Tratamiento de Datos
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

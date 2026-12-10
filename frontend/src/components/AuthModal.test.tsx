@@ -82,6 +82,7 @@ async function fillUserRegister(user: ReturnType<typeof userEvent.setup>) {
   const [password, confirm] = screen.getAllByPlaceholderText('••••••••');
   await user.type(password, 'Prueba123');
   await user.type(confirm, 'Prueba123');
+  await user.click(screen.getByRole('checkbox'));
 }
 
 async function fillCompanyRegister(user: ReturnType<typeof userEvent.setup>) {
@@ -95,6 +96,7 @@ async function fillCompanyRegister(user: ReturnType<typeof userEvent.setup>) {
   const [password, confirm] = screen.getAllByPlaceholderText('••••••••');
   await user.type(password, 'Prueba123');
   await user.type(confirm, 'Prueba123');
+  await user.click(screen.getByRole('checkbox'));
 }
 
 function submitForm() {

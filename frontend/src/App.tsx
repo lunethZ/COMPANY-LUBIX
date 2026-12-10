@@ -18,6 +18,7 @@ import DashboardAdmin from "./pages/dashboardadmin";
 import ProductoDetalle from "./pages/producto-detalle";
 import PerfilEmpresa from "./pages/perfil-empresa";
 import PQRSPage from "./pages/pqrs";
+import PoliticaPrivacidadPage from "./pages/politica-privacidad";
 import AuthModal from "./components/AuthModal";
 
 function ProtectedRoute({ allowedRoles, children }: { allowedRoles?: Array<"user" | "empresa" | "admin">, children: React.ReactNode }) {
@@ -100,6 +101,7 @@ function App() {
       <Route path="/empresa/:id" element={<PerfilEmpresa />} />
       <Route path="/productos" element={<Productos />} />
       <Route path="/pqrs" element={<PQRSPage />} />
+      <Route path="/politica-privacidad" element={<PoliticaPrivacidadPage />} />
       <Route path="/dashboard-admin" element={<ProtectedAdminRoute />} />
       </Routes>
     </>

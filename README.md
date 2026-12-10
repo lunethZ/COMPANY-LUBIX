@@ -518,6 +518,7 @@ La arquitectura de LUBIX implementa medidas defensivas estándar de la industria
 | [Historias de usuario](Docs/HUs/) | Historias por módulo |
 | [Requisitos funcionales](Docs/RFs/) | Requisitos funcionales detallados |
 | [Requisitos no funcionales](Docs/RNFs/) | Tiempo de respuesta, concurrencia, seguridad, escalabilidad y más |
+| [Respaldo integral del proyecto](Docs/Respaldo_General_Proyecto.md) | Plan general: qué se respalda (BD, MinIO, configuración, código), frecuencia, retención, restauración y evidencias |
 | [Respaldo y restauración](Docs/Respaldo_v1_Operativo.md) | Respaldo cifrado y prueba de restauración de PostgreSQL (`scripts/pg_backup.py`) |
 | [Actualizaciones, soporte, monitoreo y capacitación](Docs/Plan_Actualizaciones_Soporte_Monitoreo_Capacitacion.md) | Plan operativo consolidado: versionado y despliegue, SLA de soporte, monitoreo y guía de capacitación de usuarios |
 | [Guía rápida de uso](Docs/Guia_Rapida_Usuario.md) | Pasos esenciales por rol (usuario, empresa, administrador y mesa de ayuda) |

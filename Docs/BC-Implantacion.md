@@ -1,7 +1,7 @@
 # Documento de Implantación — LUBIX
 
 > Documento consolidado de implantación en producción.
-> Documentos relacionados: [`Ficha_Tecnica.md`](./Ficha_Tecnica.md) · [`DEPLOYMENT.md`](./DEPLOYMENT.md) · [`monitoreo.md`](./monitoreo.md) · [`Plan_QA_ISO25010.md`](./Plan_QA_ISO25010.md) · [`Respaldo_v0.md`](./Respaldo_v0.md) · [`Respaldo_v1_Operativo.md`](./Respaldo_v1_Operativo.md) · [`Plan_Migracion_v0.md`](./Plan_Migracion_v0.md) · [`Instalacion_v0.md`](./Instalacion_v0.md) · [`Pruebas_No_Funcionales.txt`](./Pruebas_No_Funcionales.txt)
+> Documentos relacionados: [`Ficha_Tecnica.md`](./Ficha_Tecnica.md) · [`DEPLOYMENT.md`](./DEPLOYMENT.md) · [`monitoreo.md`](./monitoreo.md) · [`Plan_QA_ISO25010.md`](./Plan_QA_ISO25010.md) · [`Respaldo_General_Proyecto.md`](./Respaldo_General_Proyecto.md) · [`Respaldo_v0.md`](./Respaldo_v0.md) · [`Respaldo_v1_Operativo.md`](./Respaldo_v1_Operativo.md) · [`Plan_Migracion_v0.md`](./Plan_Migracion_v0.md) · [`Instalacion_v0.md`](./Instalacion_v0.md) · [`Pruebas_No_Funcionales.txt`](./Pruebas_No_Funcionales.txt)
 
 ## Metadatos del documento
 

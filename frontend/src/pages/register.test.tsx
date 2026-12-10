@@ -43,6 +43,7 @@ async function llenarUsuario(
   const [campoPassword, campoConfirmacion] = screen.getAllByPlaceholderText('••••••••')
   await user.type(campoPassword, password)
   await user.type(campoConfirmacion, confirmacion)
+  await user.click(screen.getByRole('checkbox'))
 }
 
 describe('Register', () => {
@@ -172,6 +173,7 @@ describe('Register', () => {
         screen.getByPlaceholderText('Calle 123 #45-67'),
         'Calle 1 #2-3',
       )
+      await user.click(screen.getByRole('checkbox'))
 
       await user.click(
         screen.getByRole('button', { name: 'Registrar empresa' }),
@@ -213,6 +215,7 @@ describe('Register', () => {
       const [password, confirmacion] = screen.getAllByPlaceholderText('••••••••')
       await user.type(password, 'Prueba123')
       await user.type(confirmacion, 'Prueba123')
+      await user.click(screen.getByRole('checkbox'))
       await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
       expect(
