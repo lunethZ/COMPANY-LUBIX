@@ -25,6 +25,8 @@ async function fillRegisterForm(page: Page, confirmPassword = PASSWORD) {
   const passwordFields = page.getByPlaceholder("••••••••");
   await passwordFields.first().fill(PASSWORD);
   await passwordFields.nth(1).fill(confirmPassword);
+
+  await page.getByRole("checkbox").check();
 }
 
 test("registro de usuario: envía los datos, confirma y lleva a verificar el correo", async ({

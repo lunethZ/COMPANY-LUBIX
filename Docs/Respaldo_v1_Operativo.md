@@ -1,6 +1,7 @@
 # Respaldo y Restauración de PostgreSQL — LUBIX (v1 operativa)
 
 > **Versión:** v1
+> **Documento general:** [`Respaldo_General_Proyecto.md`](./Respaldo_General_Proyecto.md) (alcance de todos los activos).
 > **Reemplaza a:** [`Respaldo_v0.md`](./Respaldo_v0.md) para el respaldo de base de datos.
 > **Documentos relacionados:** [`BC-Implantacion.md`](./BC-Implantacion.md), [`Plan_Migracion_v0.md`](./Plan_Migracion_v0.md), [`RNF-009 — Recuperación ante fallos.md`](./RNFs/RNF-009%20—%20Recuperación%20ante%20fallos.md)
 > **Implementación:** [`scripts/pg_backup.py`](../scripts/pg_backup.py)

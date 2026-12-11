@@ -250,6 +250,19 @@ function LoginForm({ onSwitch, onSuccess }: { onSwitch: () => void; onSuccess: (
         {loading ? "Iniciando..." : "Iniciar Sesión"}
       </button>
 
+      <p className="text-center text-[11px] leading-relaxed text-gray-500 px-1">
+        Al iniciar sesión aceptas nuestra{" "}
+        <a
+          href="/politica-privacidad"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-green-400 hover:text-green-300 font-semibold hover:underline transition-colors"
+        >
+          Política de Privacidad y Tratamiento de Datos
+        </a>
+        .
+      </p>
+
       <p className="text-center text-xs text-gray-500 pt-1">
         ¿No tienes cuenta?{" "}
         <button type="button" onClick={onSwitch} className="text-green-400 hover:text-green-300 font-semibold transition-colors">
@@ -272,6 +285,8 @@ function RegisterForm({ onSwitch, onSuccess }: { onSwitch: () => void; onSuccess
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [acceptPolicy, setAcceptPolicy] = useState(false);
+  const [policyError, setPolicyError] = useState("");
 
   const password = form.password;
   const hasMinLength = password.length >= 8;
@@ -338,7 +353,12 @@ function RegisterForm({ onSwitch, onSuccess }: { onSwitch: () => void; onSuccess
     }
     if (!form.email.trim()) { setError("Correo obligatorio"); return; }
     if (!form.tell.trim()) { setError("Teléfono obligatorio"); return; }
+    if (!acceptPolicy) {
+      setPolicyError("Debes aceptar la política de privacidad y el tratamiento de datos");
+      return;
+    }
 
+    setPolicyError("");
     setLoading(true);
 
     try {
@@ -529,6 +549,35 @@ function RegisterForm({ onSwitch, onSuccess }: { onSwitch: () => void; onSuccess
           </div>
         </>
       )}
+
+      <div className={`rounded-xl border p-3.5 transition-colors ${policyError ? "border-red-500/60 bg-red-500/5" : "border-slate-700/50 bg-slate-800/40"}`}>
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={acceptPolicy}
+            onChange={(e) => {
+              setAcceptPolicy(e.target.checked);
+              if (e.target.checked) setPolicyError("");
+            }}
+            className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-slate-600 bg-slate-700 text-green-500 focus:ring-green-500/40"
+          />
+          <span className="text-xs leading-relaxed text-gray-400">
+            He leído y acepto la{" "}
+            <a
+              href="/politica-privacidad"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-green-400 font-semibold hover:text-green-300 hover:underline"
+            >
+              política de privacidad y tratamiento de datos
+            </a>{" "}
+            de Lubix. *
+          </span>
+        </label>
+        {policyError && (
+          <p className="text-[10px] text-red-400 mt-2 pl-7">{policyError}</p>
+        )}
+      </div>
 
       <button type="submit" disabled={!isPasswordValid || loading}
         className="w-full py-3.5 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-400 hover:to-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-semibold transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-green-500/20 hover:shadow-green-500/30">
