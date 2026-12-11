@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../components/navbaruser';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -44,6 +44,15 @@ import { HeartIcon as HeartSolid } from '@heroicons/react/24/solid';
 
 type Tab = 'overview' | 'orders' | 'saved' | 'integrated' | 'delete-product';
 
+const VALID_TABS: Tab[] = ['overview', 'orders', 'saved', 'integrated', 'delete-product'];
+
+const onlyLetters = (value: string, max: number) =>
+  value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, "").slice(0, max);
+const onlyDigits = (value: string, max: number) => value.replace(/\D/g, "").slice(0, max);
+const onlyPhone = (value: string, max = 20) => value.replace(/[^\d+\s-]/g, "").slice(0, max);
+const onlyAddress = (value: string, max: number) =>
+  value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s#\-,.°]/g, "").slice(0, max);
+
 interface OrderItem {
   id: string;
   name: string;
@@ -85,7 +94,11 @@ export default function BuyerDashboard() {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<Tab>('overview');
+  const location = useLocation();
+  const [activeTab, setActiveTab] = useState<Tab>(() => {
+    const tab = new URLSearchParams(location.search).get('tab');
+    return VALID_TABS.includes(tab as Tab) ? (tab as Tab) : 'overview';
+  });
   const themeClasses = {
     page: isDark ? 'bg-slate-950' : 'bg-gray-100',
     card: isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-200 shadow-sm',
@@ -119,6 +132,8 @@ export default function BuyerDashboard() {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [addressForm, setAddressForm] = useState({ label: "", address: "", city: "", department: "", postal_code: "", is_default: false });
   const [profileMsg, setProfileMsg] = useState("");
+  const [imageMsg, setImageMsg] = useState("");
+  const [imageUploading, setImageUploading] = useState(false);
   const [passMsg, setPassMsg] = useState("");
   const [addressMsg, setAddressMsg] = useState("");
 
@@ -451,40 +466,45 @@ export default function BuyerDashboard() {
     })();
   }, [showProfileDrawer]);
 
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    endpoint: "/user/avatar/upload" | "/user/banner/upload",
+    field: "avatarUrl" | "bannerUrl",
+  ) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setImageMsg("El archivo debe ser una imagen.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setImageMsg("La imagen no debe superar 5 MB.");
+      return;
+    }
     const fd = new FormData();
     fd.append("file", file);
+    setImageMsg("");
+    setImageUploading(true);
     try {
-      const res = await api.post("/user/avatar/upload", fd, { headers: { "Content-Type": "multipart/form-data" } });
-      const url = res.data?.url ? resolveFileUrl(res.data.url) : "";
-      setUserData(prev => ({ ...prev, avatarUrl: url || prev.avatarUrl }));
-      // actualizar AuthContext si es necesario
-      if (res.data?.avatar) {
-        const newUrl = resolveFileUrl(res.data.avatar);
-        setUserData(prev => ({ ...prev, avatarUrl: newUrl }));
-      }
+      const res = await api.post(endpoint, fd);
+      const uploaded = res.data?.url ?? res.data?.avatar ?? res.data?.banner;
+      const url = resolveFileUrl(uploaded);
+      setUserData(prev => ({ ...prev, [field]: url || prev[field] }));
+      setImageMsg("Imagen actualizada correctamente.");
       await fetchUserData();
     } catch (err) {
-      console.error("Error uploading avatar:", err);
+      setImageMsg(errorDetailMessage(err, "No se pudo subir la imagen"));
+    } finally {
+      setImageUploading(false);
     }
   };
 
-  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const fd = new FormData();
-    fd.append("file", file);
-    try {
-      const res = await api.post("/user/banner/upload", fd, { headers: { "Content-Type": "multipart/form-data" } });
-      const url = res.data?.url ? resolveFileUrl(res.data.url) : "";
-      setUserData(prev => ({ ...prev, bannerUrl: url || prev.bannerUrl }));
-      await fetchUserData();
-    } catch (err) {
-      console.error("Error uploading banner:", err);
-    }
-  };
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) =>
+    handleImageUpload(e, "/user/avatar/upload", "avatarUrl");
+
+  const handleBannerUpload = (e: React.ChangeEvent<HTMLInputElement>) =>
+    handleImageUpload(e, "/user/banner/upload", "bannerUrl");
 
   const removeFavorite = async (productId: string) => {
     try {
@@ -527,7 +547,17 @@ export default function BuyerDashboard() {
 
         <div className="relative rounded-2xl p-8 mb-8 shadow-xl shadow-blue-500/20 overflow-hidden" style={userData.bannerUrl ? { backgroundImage: `url(${userData.bannerUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: 'linear-gradient(to right, #2563eb, #16a34a)' }}>
           {userData.bannerUrl && <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"></div>}
-          <label className="absolute bottom-4 right-4 bg-black/40 hover:bg-black/60 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5 cursor-pointer transition border border-white/20 z-10">
+          {imageMsg && (
+            <p
+              role="status"
+              className={`absolute top-4 left-4 z-10 rounded-lg px-3 py-1.5 text-xs font-medium text-white ${
+                imageMsg.startsWith("Imagen actualizada") ? "bg-green-500/90" : "bg-red-500/90"
+              }`}
+            >
+              {imageMsg}
+            </p>
+          )}
+          <label className={`absolute bottom-4 right-4 bg-black/40 hover:bg-black/60 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5 cursor-pointer transition border border-white/20 z-10 ${imageUploading ? "pointer-events-none opacity-60" : ""}`}>
             <CameraIcon className="w-4 h-4" />
             Cambiar banner
             <input type="file" accept="image/*" className="hidden" onChange={handleBannerUpload} />
@@ -541,7 +571,7 @@ export default function BuyerDashboard() {
                   {userData.avatar}
                 </div>
               )}
-              <label className="absolute bottom-0 right-0 w-8 h-8 bg-blue-500 hover:bg-blue-400 rounded-full flex items-center justify-center shadow-lg cursor-pointer transition">
+              <label className={`absolute bottom-0 right-0 w-8 h-8 bg-blue-500 hover:bg-blue-400 rounded-full flex items-center justify-center shadow-lg cursor-pointer transition ${imageUploading ? "pointer-events-none opacity-60" : ""}`}>
                 <PencilSquareIcon className="w-4 h-4 text-white" />
                 <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
               </label>
@@ -997,7 +1027,8 @@ export default function BuyerDashboard() {
                     <label className="block text-sm text-gray-400 mb-1">Nombre completo</label>
                     <input
                       value={profileForm.name}
-                      onChange={(e) => setProfileForm((prev) => ({ ...prev, name: e.target.value }))}
+                      onChange={(e) => setProfileForm((prev) => ({ ...prev, name: onlyLetters(e.target.value, 80) }))}
+                      maxLength={80}
                       className={`w-full px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`}
                     />
                   </div>
@@ -1005,7 +1036,9 @@ export default function BuyerDashboard() {
                     <label className="block text-sm text-gray-400 mb-1">Teléfono</label>
                     <input
                       value={profileForm.phone}
-                      onChange={(e) => setProfileForm((prev) => ({ ...prev, phone: e.target.value }))}
+                      onChange={(e) => setProfileForm((prev) => ({ ...prev, phone: onlyPhone(e.target.value) }))}
+                      maxLength={20}
+                      inputMode="tel"
                       className={`w-full px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`}
                     />
                   </div>
@@ -1031,6 +1064,7 @@ export default function BuyerDashboard() {
                       type="password"
                       value={passForm.current}
                       onChange={(e) => setPassForm((prev) => ({ ...prev, current: e.target.value }))}
+                      maxLength={72}
                       className={`w-full px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`}
                     />
                   </div>
@@ -1040,6 +1074,7 @@ export default function BuyerDashboard() {
                       type="password"
                       value={passForm.newPass}
                       onChange={(e) => setPassForm((prev) => ({ ...prev, newPass: e.target.value }))}
+                      maxLength={72}
                       className={`w-full px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`}
                     />
                   </div>
@@ -1056,13 +1091,13 @@ export default function BuyerDashboard() {
                 </h3>
                 <div className="space-y-3 mb-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input value={addressForm.label} onChange={(e) => setAddressForm((prev) => ({ ...prev, label: e.target.value }))} placeholder="Etiqueta (Casa, Oficina)" className={`px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`} />
-                    <input value={addressForm.postal_code} onChange={(e) => setAddressForm((prev) => ({ ...prev, postal_code: e.target.value }))} placeholder="Código postal" className={`px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`} />
+                    <input value={addressForm.label} onChange={(e) => setAddressForm((prev) => ({ ...prev, label: onlyLetters(e.target.value, 30) }))} maxLength={30} placeholder="Etiqueta (Casa, Oficina)" className={`px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`} />
+                    <input value={addressForm.postal_code} onChange={(e) => setAddressForm((prev) => ({ ...prev, postal_code: onlyDigits(e.target.value, 6) }))} maxLength={6} inputMode="numeric" placeholder="Código postal" className={`px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`} />
                   </div>
-                  <input value={addressForm.address} onChange={(e) => setAddressForm((prev) => ({ ...prev, address: e.target.value }))} placeholder="Dirección" className={`w-full px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`} />
+                  <input value={addressForm.address} onChange={(e) => setAddressForm((prev) => ({ ...prev, address: onlyAddress(e.target.value, 100) }))} maxLength={100} placeholder="Dirección" className={`w-full px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input value={addressForm.city} onChange={(e) => setAddressForm((prev) => ({ ...prev, city: e.target.value }))} placeholder="Ciudad" className={`px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`} />
-                    <input value={addressForm.department} onChange={(e) => setAddressForm((prev) => ({ ...prev, department: e.target.value }))} placeholder="Departamento" className={`px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`} />
+                    <input value={addressForm.city} onChange={(e) => setAddressForm((prev) => ({ ...prev, city: onlyLetters(e.target.value, 60) }))} maxLength={60} placeholder="Ciudad" className={`px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`} />
+                    <input value={addressForm.department} onChange={(e) => setAddressForm((prev) => ({ ...prev, department: onlyLetters(e.target.value, 60) }))} maxLength={60} placeholder="Departamento" className={`px-3 py-2 ${themeClasses.input} rounded-lg text-sm focus:outline-none focus:border-green-500`} />
                   </div>
                   <label className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer">
                     <input type="checkbox" checked={addressForm.is_default} onChange={(e) => setAddressForm((prev) => ({ ...prev, is_default: e.target.checked }))} className="w-4 h-4 accent-green-500" />
