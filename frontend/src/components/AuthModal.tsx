@@ -250,6 +250,19 @@ function LoginForm({ onSwitch, onSuccess }: { onSwitch: () => void; onSuccess: (
         {loading ? "Iniciando..." : "Iniciar Sesión"}
       </button>
 
+      <p className="text-center text-[11px] leading-relaxed text-gray-500 px-1">
+        Al iniciar sesión aceptas nuestra{" "}
+        <a
+          href="/politica-privacidad"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-green-400 hover:text-green-300 font-semibold hover:underline transition-colors"
+        >
+          Política de Privacidad y Tratamiento de Datos
+        </a>
+        .
+      </p>
+
       <p className="text-center text-xs text-gray-500 pt-1">
         ¿No tienes cuenta?{" "}
         <button type="button" onClick={onSwitch} className="text-green-400 hover:text-green-300 font-semibold transition-colors">

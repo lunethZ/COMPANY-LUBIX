@@ -287,6 +287,17 @@ const Login: React.FC = () => {
               </p>
             </div>
           </form>
+
+          <p className="text-center text-[11px] leading-relaxed text-muted mt-4 px-2">
+            Al iniciar sesión aceptas nuestra{" "}
+            <Link
+              to="/politica-privacidad"
+              className="text-accent hover:underline font-semibold transition-colors"
+            >
+              Política de Privacidad y Tratamiento de Datos
+            </Link>
+            .
+          </p>
         </div>
       </div>
     </>

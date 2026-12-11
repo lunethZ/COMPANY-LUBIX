@@ -8,18 +8,21 @@ import {
   DocumentTextIcon,
   EnvelopeIcon,
   ArrowLeftIcon,
+  CreditCardIcon,
 } from "@heroicons/react/24/outline";
 
 interface SectionProps {
   icon: React.ReactNode;
   title: string;
   children: React.ReactNode;
+  id?: string;
 }
 
-function Section({ icon, title, children }: SectionProps) {
+function Section({ icon, title, children, id }: SectionProps) {
   return (
     <section
-      className="rounded-2xl border p-6 sm:p-8"
+      id={id}
+      className="rounded-2xl border p-6 sm:p-8 scroll-mt-24"
       style={{
         backgroundColor: "var(--color-bg-card)",
         borderColor: "var(--color-border)",
@@ -151,7 +154,42 @@ export default function PoliticaPrivacidadPage() {
             </p>
           </Section>
 
-          <Section icon={<UserIcon className="w-6 h-6" />} title="6. Tus derechos como titular">
+          <Section
+            id="pagos"
+            icon={<CreditCardIcon className="w-6 h-6" />}
+            title="6. Pagos y pasarela de pagos"
+          >
+            <p>
+              Para procesar los pagos de tus compras, Lubix utiliza una pasarela de
+              pagos aliada y entidades financieras autorizadas. Los datos de pago
+              (número de tarjeta, fecha de expiración, CVV, nombre del titular y
+              banco en el caso de PSE) son capturados y procesados directamente por
+              la pasarela de pagos bajo sus propias políticas de privacidad y
+              estándares de seguridad, como el estándar PCI DSS.
+            </p>
+            <p>
+              Lubix <strong style={{ color: "var(--color-text)" }}>no almacena</strong> el
+              número completo de tu tarjeta, el CVV ni las credenciales de tu banco
+              en sus servidores. Únicamente conservamos la información necesaria
+              para gestionar el pedido, como el método de pago utilizado, el banco,
+              los últimos cuatro dígitos de la tarjeta y el estado de la transacción.
+            </p>
+            <p>
+              Al seleccionar un método de pago y confirmar la compra, autorizas la
+              transmisión de los datos estrictamente necesarios a la pasarela de
+              pagos y a la entidad financiera correspondiente, con la única
+              finalidad de validar y procesar la transacción. Las pasarelas y bancos
+              pueden aplicar sus propias políticas de tratamiento de datos, que te
+              recomendamos consultar.
+            </p>
+            <p>
+              Puedes consultar las condiciones de seguridad y tratamiento de datos de
+              la pasarela de pagos habilitada para tu compra en la pantalla de pago
+              de Lubix.
+            </p>
+          </Section>
+
+          <Section icon={<UserIcon className="w-6 h-6" />} title="7. Tus derechos como titular">
             <p>Como titular de los datos personales tienes derecho a:</p>
             <ul className="list-disc pl-5 space-y-1.5">
               <li>Conocer, actualizar y rectificar tus datos personales.</li>
@@ -169,7 +207,7 @@ export default function PoliticaPrivacidadPage() {
             </p>
           </Section>
 
-          <Section icon={<EnvelopeIcon className="w-6 h-6" />} title="7. Transferencia y transmisión de datos">
+          <Section icon={<EnvelopeIcon className="w-6 h-6" />} title="8. Transferencia y transmisión de datos">
             <p>
               Lubix no vende ni comercializa tus datos personales. Podemos
               compartir información con proveedores de servicios tecnológicos,
@@ -180,7 +218,7 @@ export default function PoliticaPrivacidadPage() {
             </p>
           </Section>
 
-          <Section icon={<DocumentTextIcon className="w-6 h-6" />} title="8. Uso de cookies">
+          <Section icon={<DocumentTextIcon className="w-6 h-6" />} title="9. Uso de cookies">
             <p>
               Utilizamos cookies y tecnologías similares para recordar tus
               preferencias, mantener tu sesión activa, analizar el uso de la
@@ -190,7 +228,7 @@ export default function PoliticaPrivacidadPage() {
             </p>
           </Section>
 
-          <Section icon={<ShieldCheckIcon className="w-6 h-6" />} title="9. Cambios en esta política">
+          <Section icon={<ShieldCheckIcon className="w-6 h-6" />} title="10. Cambios en esta política">
             <p>
               Podemos actualizar esta política en cualquier momento. Las
               modificaciones serán publicadas en esta misma página y entrarán en
@@ -199,7 +237,7 @@ export default function PoliticaPrivacidadPage() {
             </p>
           </Section>
 
-          <Section icon={<EnvelopeIcon className="w-6 h-6" />} title="10. Contacto">
+          <Section icon={<EnvelopeIcon className="w-6 h-6" />} title="11. Contacto">
             <p>
               Si tienes dudas, consultas o reclamos sobre el tratamiento de tus
               datos personales, contáctanos:

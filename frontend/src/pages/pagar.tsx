@@ -552,9 +552,20 @@ const PagarPage = () => {
                         {errors.cvv && <p className="text-xs text-red-500 mt-1">{errors.cvv}</p>}
                       </div>
                     </div>
-                    <p className="text-xs text-muted flex items-center gap-1.5">
-                      <LockClosedIcon className="w-3.5 h-3.5" />
-                      Tus datos de pago están protegidos y cifrados. No se almacenan en nuestro servidor.
+                    <p className="text-xs text-muted flex flex-wrap items-center gap-1.5">
+                      <LockClosedIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span>
+                        Tus datos de pago están protegidos y cifrados. No se almacenan en nuestro servidor.{" "}
+                        <a
+                          href="/politica-privacidad#pagos"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-emerald-600 font-medium hover:underline"
+                        >
+                          Ver política de la pasarela de pagos
+                        </a>
+                        .
+                      </span>
                     </p>
                   </div>
                 )}
@@ -571,9 +582,20 @@ const PagarPage = () => {
                       </select>
                       {errors.banco && <p className="text-xs text-red-500 mt-1">{errors.banco}</p>}
                     </div>
-                    <p className="text-xs text-muted flex items-center gap-1.5">
-                      <BuildingLibraryIcon className="w-3.5 h-3.5" />
-                      Serás redirigido a la pasarela de tu banco para autorizar el pago de forma segura.
+                    <p className="text-xs text-muted flex flex-wrap items-center gap-1.5">
+                      <BuildingLibraryIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span>
+                        Serás redirigido a la pasarela de tu banco para autorizar el pago de forma segura.{" "}
+                        <a
+                          href="/politica-privacidad#pagos"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-emerald-600 font-medium hover:underline"
+                        >
+                          Ver política de la pasarela de pagos
+                        </a>
+                        .
+                      </span>
                     </p>
                   </div>
                 )}
@@ -703,9 +725,19 @@ const PagarPage = () => {
                   <TruckIcon className="w-4 h-4 text-emerald-600" />
                   Envío gratis en compras superiores a ${ENVIO_GRATIS_MIN.toLocaleString("es-CO")}.
                 </p>
-                <p className="flex items-center gap-2">
-                  <LockClosedIcon className="w-4 h-4 text-emerald-600" />
-                  Pagos procesados de forma segura.
+                <p className="flex items-start gap-2">
+                  <LockClosedIcon className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <span>
+                    Pagos procesados de forma segura.{" "}
+                    <a
+                      href="/politica-privacidad#pagos"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-600 font-medium hover:underline"
+                    >
+                      Política de la pasarela de pagos
+                    </a>
+                  </span>
                 </p>
                 <p className="flex items-center gap-2">
                   <ShieldCheckIcon className="w-4 h-4 text-emerald-600" />
